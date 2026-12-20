@@ -51,19 +51,17 @@ body {
   }
 }
 
-// Reveal order, set per tile by class. The empty tiles sweep in first, from
-// the top left corner (tile--e), then each bar rises from the bottom, one bar
-// after another, left to right (tile--d).
-@for $i from 0 through 12 {
-  .tile--e#{$i} {
-    animation-delay: #{$i * 50}ms;
-  }
-}
-
+// Reveal order, set per tile by class. Column by column, left to right, the
+// empty tiles drop in from the top while the bar rises from the bottom.
 @for $i from 0 through 20 {
   .tile--d#{$i} {
     animation-delay: #{450 + $i * 60}ms;
   }
+}
+
+.tile--empty {
+  animation-name: tile-drop;
+  animation-duration: 500ms;
 }
 
 .tile--on,
@@ -76,6 +74,13 @@ body {
   from {
     opacity: 0;
     transform: scale(0.85);
+  }
+}
+
+@keyframes tile-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.75rem) scale(0.9);
   }
 }
 
