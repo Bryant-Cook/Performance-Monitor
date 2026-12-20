@@ -2,15 +2,16 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- The Performance Monitor morning run: tests every site, stores history, sends due reports. Install: cp to ~/Library/LaunchAgents/, then
      launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.morningreadout.speed.plist
-     If the Mac is asleep at 6:00, launchd runs it when the Mac wakes. -->
+     If the Mac is asleep at 6:00, launchd runs it when the Mac wakes.
+     It starts node and tsx directly: npx can wait forever on a prompt under launchd. -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
   <string>com.morningreadout.speed</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/opt/homebrew/bin/npx</string>
-    <string>tsx</string>
+    <string>/opt/homebrew/bin/node</string>
+    <string>node_modules/tsx/dist/cli.mjs</string>
     <string>scripts/collect.ts</string>
   </array>
   <key>WorkingDirectory</key>
@@ -27,6 +28,8 @@
     <key>Minute</key>
     <integer>0</integer>
   </dict>
+  <key>StandardInPath</key>
+  <string>/dev/null</string>
   <key>RunAtLoad</key>
   <false/>
   <key>StandardOutPath</key>
