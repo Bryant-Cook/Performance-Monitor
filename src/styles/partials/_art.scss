@@ -51,11 +51,18 @@ body {
   }
 }
 
-// Reveal order, set per tile by class. The empty tiles fade in first, then
-// each bar rises from the bottom, one bar after another, left to right.
+// Reveal order, set per tile by class. The empty tiles sweep in first, from
+// the top left corner (tile--e), then each bar rises from the bottom, one bar
+// after another, left to right (tile--d).
+@for $i from 0 through 12 {
+  .tile--e#{$i} {
+    animation-delay: #{$i * 50}ms;
+  }
+}
+
 @for $i from 0 through 20 {
   .tile--d#{$i} {
-    animation-delay: #{250 + $i * 60}ms;
+    animation-delay: #{450 + $i * 60}ms;
   }
 }
 

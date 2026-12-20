@@ -14,9 +14,9 @@ export default function Backdrop() {
             // Rows count from the top; a bar fills from the bottom.
             const fromBottom = ROWS - 1 - row;
             const kind = fromBottom === height - 1 ? "tile--top" : fromBottom < height ? "tile--on" : "";
-            // Empty tiles fade in together. Each bar then grows from the bottom
-            // up, one bar after another, left to right.
-            const delay = kind ? `tile--d${col * 2 + fromBottom}` : "";
+            // Empty tiles sweep in from the top left. Each bar then grows from
+            // the bottom up, one bar after another, left to right.
+            const delay = kind ? `tile--d${col * 2 + fromBottom}` : `tile--e${col + row}`;
             return <span key={`${col}-${row}`} className={["tile", delay, kind].filter(Boolean).join(" ")} />;
           }),
         )}
