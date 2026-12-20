@@ -127,7 +127,8 @@ async function main() {
       });
     }
     const stopUrl = `${API}/stop?${new URLSearchParams({ b: browser.id, t: browser.email!.stopToken })}`;
-    const email = buildEmail(sites, browser.email!.frequency, stopUrl);
+    const openUrl = `${API}/open?${new URLSearchParams({ b: browser.id, t: browser.email!.stopToken })}`;
+    const email = buildEmail(sites, browser.email!.frequency, stopUrl, new Date(), openUrl);
     if (DRY) {
       console.log(`\nTo: ${browser.email!.email}\nSubject: ${email.subject}\n\n${email.text}`);
       continue;

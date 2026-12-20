@@ -20,7 +20,7 @@ export interface SiteReport {
   error?: string;
 }
 
-const C = { bg: "#10141a", surface: "#171d25", line: "#2a3340", text: "#e8ecf1", muted: "#9aa6b4", accent: "#8fbaff", good: "#9fe0b4", warn: "#ffcf7a", poor: "#ff9b7a" };
+const C = { bg: "#10141a", surface: "#171d25", line: "#2a3340", text: "#e8ecf1", muted: "#9aa6b4", accent: "#ffa04d", good: "#9fe0b4", warn: "#ffcf7a", poor: "#ff8585" };
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 // No Roboto: a machine with only an italic Roboto installed shows the whole email in italics.
 const font = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -57,7 +57,7 @@ function cellHtml(cell: Cell): string {
   return `<td style="padding:8px 6px;border-bottom:1px solid ${C.line};${font};font-size:14px;color:${color(cell.rating)};white-space:nowrap">${mark(cell.rating)} ${esc(text)}</td>`;
 }
 
-export function buildEmail(sites: SiteReport[], frequency: "daily" | "weekly", stopUrl: string, date = new Date()) {
+export function buildEmail(sites: SiteReport[], frequency: "daily" | "weekly", stopUrl: string, date = new Date(), openUrl = APP_URL) {
   const day = date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
   const rows = sites.map((s) => ({ site: s, cells: rowCells(s.field, s.lab), moved: changes(s) }));
   const poor = rows.filter((r) => Object.values(r.cells).some((c) => c.rating === "poor")).length;
@@ -95,7 +95,8 @@ ${r.site.topProblems.length ? `<p style="margin:0;${font};font-size:13px;color:$
 ${table}
 <p style="margin:12px 0 0;${font};font-size:12px;color:${C.muted}">&#10003; good &nbsp; ! needs improvement &nbsp; &#10005; poor. Real-visitor numbers are the 75th percentile over 28 days. TBT stands in for INP on lab-only sites.</p>
 ${detail}
-<p style="margin:20px 0 0;${font};font-size:14px"><a href="${APP_URL}" style="color:${C.accent}">Open the Performance Monitor</a></p>
+<p style="margin:20px 0 0;${font};font-size:14px"><a href="${esc(openUrl)}" style="color:${C.accent}">Open the full report</a></p>
+<p style="margin:4px 0 0;${font};font-size:12px;color:${C.muted}">The link opens these sites in any browser you click it from.</p>
 </td></tr>
 <tr><td style="padding:16px 0 0;${font};font-size:12px;color:${C.muted}">You get this ${frequency === "daily" ? "every morning" : "every Monday"} because this address was saved in the Performance Monitor and confirmed. <a href="${esc(stopUrl)}" style="color:${C.muted}">Stop these emails</a></td></tr>
 </table></td></tr></table></body></html>`;
@@ -108,7 +109,7 @@ ${detail}
       return [`${host(r.site.url)}: ${cells}`, ...r.moved.map((m) => `  - ${m}`)].join("\n");
     }),
     "",
-    APP_URL,
+    `Open the full report: ${openUrl}`,
     `Stop these emails: ${stopUrl}`,
   ].join("\n");
   return { subject, html, text };

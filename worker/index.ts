@@ -318,10 +318,31 @@ async function stopLink(env: Env, url: URL): Promise<Response> {
   return page("Stopped. You will not get more speed reports.");
 }
 
+/**
+ * The "Open your report" link in each email. It opens the emailed site list in
+ * the browser that clicks it, on any device, by setting that browser's cookie.
+ */
+async function openLink(env: Env, url: URL): Promise<Response> {
+  const id = url.searchParams.get("b") ?? "";
+  const token = url.searchParams.get("t") ?? "";
+  const record = /^[0-9a-f-]{36}$/.test(id) ? await env.DATA.get<BrowserRecord>(`browser:${id}`, "json") : null;
+  // A stopped or wrong link still opens the app, with the browser's own list.
+  if (!record?.email || record.email.stopToken !== token) return Response.redirect(new URL("/", url).toString(), 302);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: "/",
+      "Cache-Control": "no-store",
+      "Set-Cookie": `${BROWSER_COOKIE}=${id}; Max-Age=63072000; Path=/; HttpOnly; Secure; SameSite=Lax`,
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === "/stop" || url.pathname === "/stop/") return noIndex(await stopLink(env, url));
+    if (url.pathname === "/open" || url.pathname === "/open/") return noIndex(await openLink(env, url));
     if (!url.pathname.startsWith("/api/")) return noIndex(await env.ASSETS.fetch(request));
     if (url.pathname.startsWith("/api/runner/")) return noIndex(await runnerApi(request, env, url));
     if (url.pathname === "/api/lab" && request.method === "GET") return noIndex(await labHistory(request, env, url));
