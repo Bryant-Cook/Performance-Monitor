@@ -1,5 +1,6 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from "next";
+import Backdrop, { FooterChart } from "@/components/Backdrop";
 import ThemeToggle from "@/components/ThemeToggle";
 import "@/styles/main.scss";
 
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip-link" href="#main">
           Skip to content
         </a>
+        <Backdrop />
         <header className="site-header">
           <div className="container site-header__inner">
             <p className="site-header__name">
@@ -58,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {children}
         </main>
         <footer className="container site-footer">
+          <FooterChart />
           <p className="muted">Real-visitor data comes from Google&apos;s Chrome UX Report. Lab tests run on Google&apos;s PageSpeed Insights.</p>
         </footer>
       </body>
