@@ -27,6 +27,12 @@ const font = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,
 const color = (r: Rating | null) => (r === "good" ? C.good : r === "needs-improvement" ? C.warn : r === "poor" ? C.poor : C.muted);
 const mark = (r: Rating | null) => (r === "good" ? "&#10003;" : r === "needs-improvement" ? "!" : r === "poor" ? "&#10005;" : "");
 const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+// Gmail turns anything that looks like a web address into a link in its own blue.
+// Real links in the accent color keep the email's colors, and open the full report.
+const link = (href: string, text: string) => `<a href="${esc(href)}" style="color:${C.accent};text-decoration:underline">${esc(text)}</a>`;
+// Leaves any URL inside audit text as a muted link, not Gmail's blue.
+const linkify = (text: string, color: string) =>
+  esc(text).replace(/https?:\/\/[^\s<>"')]+/g, (u) => `<a href="${u}" style="color:${color};text-decoration:underline">${u}</a>`);
 const SHOWN: MetricId[] = ["score", "lcp", "inp", "cls", "a11y"];
 
 /** "Speed 86 (was 91)" when a lab number moved enough to matter. */
@@ -73,16 +79,16 @@ export function buildEmail(sites: SiteReport[], frequency: "daily" | "weekly", s
 ${rows
   .map(
     (r) =>
-      `<tr><td style="padding:8px 6px;border-bottom:1px solid ${C.line};${font};font-size:14px;color:${C.text}">${esc(host(r.site.url))}<br><span style="font-size:12px;color:${C.muted}">${r.site.field ? "Real visitors" : r.site.lab ? "Lab test" : "No data"}</span></td>${SHOWN.map((id) => cellHtml(r.cells[id])).join("")}</tr>`,
+      `<tr><td style="padding:8px 6px;border-bottom:1px solid ${C.line};${font};font-size:14px;color:${C.text}">${link(openUrl, host(r.site.url))}<br><span style="font-size:12px;color:${C.muted}">${r.site.field ? "Real visitors" : r.site.lab ? "Lab test" : "No data"}</span></td>${SHOWN.map((id) => cellHtml(r.cells[id])).join("")}</tr>`,
   )
   .join("")}</table>`;
   const detail = rows
     .filter((r) => r.moved.length || r.site.topProblems.length || r.site.error)
     .map(
-      (r) => `<p style="margin:20px 0 6px;${font};font-size:15px;font-weight:600;color:${C.text}">${esc(host(r.site.url))}</p>
-${r.site.error ? `<p style="margin:0 0 6px;${font};font-size:14px;color:${C.poor}">Lighthouse could not test it: ${esc(r.site.error)}</p>` : ""}
+      (r) => `<p style="margin:20px 0 6px;${font};font-size:15px;font-weight:600;color:${C.text}">${link(openUrl, host(r.site.url))}</p>
+${r.site.error ? `<p style="margin:0 0 6px;${font};font-size:14px;color:${C.poor}">Lighthouse could not test it: ${linkify(r.site.error, C.poor)}</p>` : ""}
 ${r.moved.length ? `<ul style="margin:0 0 6px;padding-left:20px;${font};font-size:14px;line-height:1.5;color:${C.text}">${r.moved.map((m) => `<li>${esc(m)}</li>`).join("")}</ul>` : ""}
-${r.site.topProblems.length ? `<p style="margin:0;${font};font-size:13px;color:${C.muted}">To fix first: ${esc(r.site.topProblems.slice(0, 3).join("; "))}</p>` : ""}`,
+${r.site.topProblems.length ? `<p style="margin:0;${font};font-size:13px;color:${C.muted}">To fix first: ${linkify(r.site.topProblems.slice(0, 3).join("; "), C.muted)}</p>` : ""}`,
     )
     .join("");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><title>${esc(subject)}</title></head>
