@@ -347,7 +347,8 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/stop" || url.pathname === "/stop/") return noIndex(await stopLink(env, url));
     if (url.pathname === "/open" || url.pathname === "/open/") return noIndex(await openLink(env, url));
-    if (!url.pathname.startsWith("/api/")) return noIndex(await env.ASSETS.fetch(request));
+    // Pages are open to search engines; the email links and the API are not.
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     if (url.pathname.startsWith("/api/runner/")) return noIndex(await runnerApi(request, env, url));
     if (url.pathname === "/api/lab" && request.method === "GET") return noIndex(await labHistory(request, env, url));
     return noIndex(await browserApi(request, env, url));

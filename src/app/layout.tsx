@@ -8,7 +8,6 @@ import "@/styles/main.scss";
 export const metadata: Metadata = {
   title: "Performance Monitor",
   description: "Core Web Vitals, Lighthouse scores, and accessibility for your sites, from Google's real-visitor data and daily lab tests.",
-  robots: { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
