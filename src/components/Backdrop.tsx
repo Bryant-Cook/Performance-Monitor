@@ -3,7 +3,7 @@
 
 const ROWS = 6;
 // Filled tiles in each bar, left to right.
-const BARS = [1, 1, 2, 2, 3, 3, 4, 5, 5, 6];
+const BARS = [1, 2, 2, 3, 4, 4, 5, 6];
 
 export default function Backdrop() {
   return (
