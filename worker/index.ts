@@ -305,7 +305,7 @@ async function runnerApi(request: Request, env: Env, url: URL): Promise<Response
 async function stopLink(env: Env, url: URL): Promise<Response> {
   const page = (message: string, status = 200) =>
     new Response(
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Morning Readout</title></head><body><main><h1>Morning Readout</h1><p>${message}</p><p><a href="/">Open the Performance Monitor</a></p></main></body></html>`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Performance Monitor</title><link rel="stylesheet" href="/notice.css"></head><body><main><h1>Performance Monitor</h1><p>${message}</p><p><a href="/">Open the Performance Monitor</a></p></main></body></html>`,
       { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
     );
   const id = url.searchParams.get("b") ?? "";
