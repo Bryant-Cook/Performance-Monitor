@@ -13,6 +13,7 @@ A dashboard for Core Web Vitals, Lighthouse scores, and accessibility at https:/
 
 - The page is a static Next.js export. The browser calls Google's APIs directly with a key that only works from speed.morningreadout.com and local dev (`NEXT_PUBLIC_GOOGLE_KEY` in `.env.local`).
 - A Cloudflare Worker (`worker/index.ts`) serves the page and stores each browser's sites, email settings, and the lab history in KV. A random cookie (`pm_browser`) identifies the browser.
+- The address bar holds the view (`src/lib/share.ts`): `?sites=a.com,b.com&site=a.com&device=desktop`. A bookmark of it opens the same sites in any browser and adds any that browser does not list yet. The email button goes to `/open`, which sets the cookie and opens the same kind of link. Older `?add=` links still work.
 - The Worker never calls Google: the free plan's 10 ms CPU limit is too short for Lighthouse.
 - `scripts/collect.ts` runs on the Mac at 6:00 AM through launchd. It tests every site on phone and desktop, stores the results, and sends the email reports that are due. Daily reports go every morning, and weekly reports go on Mondays.
 - Emails go through Cloudflare Email Routing, so each new address gets one confirmation email from Cloudflare first. Every email has a stop link.

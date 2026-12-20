@@ -12,6 +12,7 @@ import { runLighthouse } from "@/lib/lighthouse";
 import { METRICS, RATING_WORDS, type FormFactor, type Rating } from "@/lib/metrics";
 import { latestLab, rowCells, worst } from "@/lib/rows";
 import type { FieldHistory, FieldSummary, LabPoint, LabResult } from "@/lib/types";
+import { fromQuery, toQuery } from "@/lib/share";
 import EmailForm from "./EmailForm";
 import RatingIcon from "./RatingIcon";
 import SiteDetail from "./SiteDetail";
@@ -19,6 +20,11 @@ import SiteDetail from "./SiteDetail";
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_KEY ?? "";
 const RUNS_KEY = "pm-runs";
 const k = (url: string, f: FormFactor) => `${url}|${f}`;
+// "eu.wrangler.com" in a link matches the saved "https://eu.wrangler.com/".
+const sameSite = (a: string, b: string) => {
+  const bare = (u: string) => normalizeUrl(u).toLowerCase().replace(/\/$/, "");
+  return bare(a) === bare(b);
+};
 const CELL: Record<Rating, string> = { poor: "cell--error", "needs-improvement": "cell--warning", good: "cell--good" };
 
 export default function Monitor() {
@@ -61,7 +67,8 @@ export default function Monitor() {
     setStatus(result.error ? `Lighthouse could not test ${siteName(url)}.` : `Lighthouse finished testing ${siteName(url)}: speed score ${result.score ?? "unknown"}.`);
   }, []);
 
-  // First load: this browser's sites, saved test runs, and sites passed in the link (?add=a.com,b.com).
+  // First load: this browser's sites, saved test runs, and the view in the link
+  // (?sites=a.com,b.com&site=a.com&device=desktop) from a bookmark or the email button.
   useEffect(() => {
     let live = true;
     (async () => {
@@ -72,24 +79,33 @@ export default function Monitor() {
         // Nothing saved yet.
       }
       let result = await getMe();
-      const params = new URLSearchParams(window.location.search);
-      const toAdd = (params.get("add") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-      for (const site of toAdd) {
+      const link = fromQuery(window.location.search);
+      // Sites in the link that this browser does not list yet are added to it.
+      for (const site of link.sites) {
+        if (result.sites?.some((s) => sameSite(s.url, site))) continue;
         const added = await addSite(normalizeUrl(site));
         if (!added.error) result = added;
       }
-      if (toAdd.length) window.history.replaceState(null, "", window.location.pathname);
       if (!live) return;
       if (result.error) setLoadError(result.error);
       else {
         setMe(result);
-        setSelected((s) => s ?? result.sites[0]?.url ?? null);
+        if (link.device === "desktop") setFormFactor("desktop");
+        const linked = link.site ? result.sites.find((s) => sameSite(s.url, link.site!))?.url : undefined;
+        setSelected((s) => s ?? linked ?? result.sites[0]?.url ?? null);
       }
     })();
     return () => {
       live = false;
     };
   }, []);
+
+  // Keep the view in the address bar, so a bookmark opens the same sites, site, and device.
+  useEffect(() => {
+    if (!me) return;
+    const query = toQuery({ sites: me.sites.map((s) => s.url), site: selected, device: formFactor });
+    window.history.replaceState(null, "", window.location.pathname + query);
+  }, [me, selected, formFactor]);
 
   // Real-visitor data and the stored lab history for every site.
   useEffect(() => {

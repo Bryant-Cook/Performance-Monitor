@@ -328,10 +328,14 @@ async function openLink(env: Env, url: URL): Promise<Response> {
   const record = /^[0-9a-f-]{36}$/.test(id) ? await env.DATA.get<BrowserRecord>(`browser:${id}`, "json") : null;
   // A stopped or wrong link still opens the app, with the browser's own list.
   if (!record?.email || record.email.stopToken !== token) return Response.redirect(new URL("/", url).toString(), 302);
+  // Open the dashboard with this browser's sites in the address, so the email
+  // button shows them in any browser, and a bookmark of that page keeps them.
+  const sites = record.sites.map((s) => s.url.replace(/^https:\/\//, "").replace(/\/$/, ""));
+  const query = sites.length ? `?${new URLSearchParams({ sites: sites.join(",") })}` : "";
   return new Response(null, {
     status: 302,
     headers: {
-      Location: "/",
+      Location: `/${query}`,
       "Cache-Control": "no-store",
       "Set-Cookie": `${BROWSER_COOKIE}=${id}; Max-Age=63072000; Path=/; HttpOnly; Secure; SameSite=Lax`,
     },
