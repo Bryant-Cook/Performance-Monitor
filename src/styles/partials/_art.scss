@@ -51,17 +51,31 @@ body {
   }
 }
 
-// Reveal order, set per tile by class.
-@for $i from 0 through 16 {
+// Reveal order, set per tile by class. The empty tiles fade in first, then
+// each bar rises from the bottom, one bar after another, left to right.
+@for $i from 0 through 20 {
   .tile--d#{$i} {
-    animation-delay: #{60 + $i * 45}ms;
+    animation-delay: #{250 + $i * 60}ms;
   }
+}
+
+.tile--on,
+.tile--top {
+  animation-name: tile-rise;
+  animation-duration: 500ms;
 }
 
 @keyframes tile-in {
   from {
     opacity: 0;
     transform: scale(0.85);
+  }
+}
+
+@keyframes tile-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.9);
   }
 }
 
