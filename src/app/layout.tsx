@@ -1,6 +1,7 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from "next";
 import Backdrop, { FooterChart } from "@/components/Backdrop";
+import SiteNav from "@/components/SiteNav";
 import ThemeToggle from "@/components/ThemeToggle";
 import "@/styles/main.scss";
 
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               </svg>
               Performance Monitor
             </p>
+            <SiteNav current="speed" />
             <ThemeToggle />
           </div>
         </header>
