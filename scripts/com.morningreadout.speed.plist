@@ -15,7 +15,7 @@
     <string>scripts/collect.ts</string>
   </array>
   <key>WorkingDirectory</key>
-  <string>/Users/bryantcook/Documents/GitHub/performance-monitor</string>
+  <string>/Users/bryantcook/Documents/GitHub/Performance-Monitor</string>
   <key>EnvironmentVariables</key>
   <dict>
     <key>PATH</key>
