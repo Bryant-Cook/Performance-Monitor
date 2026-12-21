@@ -1,5 +1,9 @@
 # Performance Monitor
 
+[![Checks](https://github.com/Bryant-Cook/Performance-Monitor/actions/workflows/checks.yml/badge.svg)](https://github.com/Bryant-Cook/Performance-Monitor/actions/workflows/checks.yml)
+
+![Performance Monitor showing speed, Core Web Vitals, and accessibility scores for three sites](docs/screenshot.png)
+
 A dashboard for Core Web Vitals, Lighthouse scores, and accessibility at https://speed.morningreadout.com. Anyone can add sites. Each browser keeps its own list, and nobody signs in.
 
 ## What it shows
